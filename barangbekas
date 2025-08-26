@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toko Barang Bekas Kekinian - Jual Beli Barang Bekas Berkualitas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .toast {
+            transform: translateX(400px);
+            transition: transform 0.3s ease-in-out;
+        }
+        .toast.show {
+            transform: translateX(0);
+        }
+        .product-card {
+            transition: all 0.3s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .cart-item-enter {
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        .promo-banner {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.8;
+            }
+        }
+        .badge-bekas {
+            background: linear-gradient(135deg, #10b981, #059669);
+            animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer {
+            0%, 100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+        .condition-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Toast Notification -->
+    <div id="toast" class="toast fixed top-4 right-4 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg z-50 flex items-center space-x-2">
+        <i class="fas fa-check-circle"></i>
+        <span id="toast-message">Berhasil ditambahkan!</span>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-white shadow-md sticky top-0 z-40">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <div class="relative">
+                        <i class="fas fa-recycle text-3xl text-green-600 mr-3"></i>
+                        <span class="badge-bekas absolute -top-1 -right-1 text-white text-xs px-1 rounded">BEKAS</span>
+                    </div>
+                    <h1 class="text-2xl font-bold text-gray-800">Toko Bekas</h1>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center space-x-6">
+                    <a href="#home" class="text-gray-600 hover:text-green-600 transition">Beranda</a>
+                    <a href="#products" class="text-gray-600 hover:text-green-600 transition">Produk</a>
+                    <a href="#promo" class="text-gray-600 hover:text-green-600 transition">Promo</a>
+                    <a href="#contact" class="text-gray-600 hover:text-green-600 transition">Kontak</a>
+                </nav>
+
+                <!-- Cart Button -->
+                <div class="flex items-center space-x-4">
+                    <button onclick="toggleCart()" class="relative p-2 text-gray-600 hover:text-green-600 transition">
+                        <i class="fas fa-shopping-cart text-xl"></i>
+                        <span id="cart-count" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                    </button>
+
+                    <!-- Mobile Menu Button -->
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2 text-gray-600">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t">
+            <nav class="container mx-auto px-4 py-4 space-y-2">
+                <a href="#home" class="block py-2 text-gray-600 hover:text-green-600 transition">Beranda</a>
+                <a href="#products" class="block py-2 text-gray-600 hover:text-green-600 transition">Produk</a>
+                <a href="#promo" class="block py-2 text-gray-600 hover:text-green-600 transition">Promo</a>
+                <a href="#contact" class="block py-2 text-gray-600 hover:text-green-600 transition">Kontak</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="bg-gradient-to-r from-green-500 to-emerald-600 text-white py-20">
+        <div class="container mx-auto px-4 text-center">
+            <div class="mb-4">
+                <span class="badge-bekas inline-block text-white px-4 py-1 rounded-full text-sm font-bold mb-4">
+                    <i class="fas fa-recycle mr-2"></i>BARANG BEKAS PREMIUM
+                </span>
+            </div>
+            <h2 class="text-4xl md:text-5xl font-bold mb-4">Temukan Barang Bekas Berkualitas</h2>
+            <p class="text-xl mb-8">Jual beli barang bekas dengan harga terjangkau dan kondisi terjamin</p>
+            <button onclick="scrollToProducts()" class="bg-white text-green-600 px-8 py-3 rounded-full font-semibold hover:bg-gray-100 transition transform hover:scale-105">
+                <i class="fas fa-shopping-bag mr-2"></i>Belanja Sekarang
+            </button>
+        </div>
+    </section>
+
+    <!-- Promo Banner -->
+    <section id="promo" class="py-8 bg-gradient-to-r from-red-500 to-pink-500 text-white">
+        <div class="container mx-auto px-4">
+            <div class="promo-banner text-center">
+                <h3 class="text-2xl font-bold mb-2">
+                    <i class="fas fa-fire mr-2"></i>Promo Spesial Hari Ini!
+                </h3>
+                <p class="text-lg">Diskon 25% untuk semua pembelian di atas Rp 500.000</p>
+                <p class="text-sm mt-2">Kode promo: BEKAS25</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section id="products" class="py-16">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-8">Koleksi Barang Bekas Kami</h2>
+
+            <!-- Category Filter -->
+            <div class="flex flex-wrap justify-center gap-4 mb-8">
+                <button onclick="filterProducts('all')" class="category-btn bg-green-600 text-white px-6 py-2 rounded-full hover:bg-green-700 transition">
+                    <i class="fas fa-th mr-2"></i>Semua
+                </button>
+                <button onclick="filterProducts('elektronik')" class="category-btn bg-gray-200 text-gray-700 px-6 py-2 rounded-full hover:bg-gray-300 transition">
+                    <i class="fas fa-laptop mr-2"></i>Elektronik
+                </button>
+                <button onclick="filterProducts('pakaian')" class="category-btn bg-gray-200 text-gray-700 px-6 py-2 rounded-full hover:bg-gray-300 transition">
+                    <i class="fas fa-tshirt mr-2"></i>Pakaian
+                </button>
+                <button onclick="filterProducts('furniture')" class="category-btn bg-gray-200 text-gray-700 px-6 py-2 rounded-full hover:bg-gray-300 transition">
+                    <i class="fas fa-couch mr-2"></i>Furniture
+                </button>
+                <button onclick="filterProducts('lainnya')" class="category-btn bg-gray-200 text-gray-700 px-6 py-2 rounded-full hover:bg-gray-300 transition">
+                    <i class="fas fa-box mr-2"></i>Lainnya
+                </button>
+            </div>
+
+            <!-- Products Grid -->
+            <div id="products-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Products will be dynamically inserted here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-sidebar" class="fixed right-0 top-0 h-full w-80 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 z-50">
+        <div class="p-4 border-b">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xl font-bold">Keranjang Belanja</h3>
+                <button onclick="toggleCart()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="cart-items" class="flex-1 overflow-y-auto p-4">
+            <!-- Cart items will be dynamically inserted here -->
+        </div>
+
+        <div class="border-t p-4">
+            <div class="flex justify-between mb-4">
+                <span class="font-semibold">Total:</span>
+                <span id="cart-total" class="font-bold text-xl">Rp 0</span>
+            </div>
+            <button onclick="proceedToCheckout()" class="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition">
+                <i class="fas fa-credit-card mr-2"></i>Checkout
+            </button>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkout-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg max-w-md w-full p-6">
+            <h3 class="text-2xl font-bold mb-4">Checkout</h3>
+            <form onsubmit="processCheckout(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Nama Lengkap</label>
+                    <input type="text" required="" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Nomor WhatsApp</label>
+                    <input type="tel" required="" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Alamat Pengiriman</label>
+                    <textarea required="" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500" rows="3"></textarea>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Kode Promo (Opsional)</label>
+                    <input type="text" id="promo-code" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Metode Pembayaran</label>
+                    <select required="" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500">
+                        <option value="">Pilih metode pembayaran</option>
+                        <option value="transfer">Transfer Bank</option>
+                        <option value="cod">COD (Bayar di Tempat)</option>
+                        <option value="ewallet">E-Wallet</option>
+                    </select>
+                </div>
+                <div class="flex gap-4">
+                    <button type="button" onclick="closeCheckout()" class="flex-1 bg-gray-300 text-gray-700 py-2 rounded-lg hover:bg-gray-400 transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="flex-1 bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition">
+                        Konfirmasi Pesanan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-16 bg-gray-100">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-8">Hubungi Kami</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Contact Form -->
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-xl font-bold mb-4">Kirim Pesan</h3>
+                    <form onsubmit="handleContact(event)">
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">Nama</label>
+                            <input type="text" required="" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">Email</label>
+                            <input type="email" required="" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">Pesan</label>
+                            <textarea required="" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500" rows="4"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition">
+                            <i class="fas fa-paper-plane mr-2"></i>Kirim Pesan
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Contact Info -->
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-xl font-bold mb-4">Informasi Kontak</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center">
+                            <i class="fas fa-map-marker-alt text-green-600 mr-3"></i>
+                            <p>Jl. bangke jaya no 1000</p>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-phone text-green-600 mr-3"></i>
+                            <p>+62 815-7486-5044</p>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-envelope text-green-600 mr-3"></i>
+                            <p>Barangbekas@gmail.com</p>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-clock text-green-600 mr-3"></i>
+                            <p>Buka: 09:00 - 21:00 WIB</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-6">
+                        <h4 class="font-semibold mb-2">Ikuti Kami</h4>
+                        <div class="flex space-x-4">
+                            <a href="#" class="text-gray-600 hover:text-green-600 transition">
+                                <i class="fab fa-facebook text-2xl"></i>
+                            </a>
+                            <a href="#" class="text-gray-600 hover:text-green-600 transition">
+                                <i class="fab fa-instagram text-2xl"></i>
+                            </a>
+                            <a href="#" class="text-gray-600 hover:text-green-600 transition">
+                                <i class="fab fa-twitter text-2xl"></i>
+                            </a>
+                            <a href="#" class="text-gray-600 hover:text-green-600 transition">
+                                <i class="fab fa-tiktok text-2xl"></i>
+                            </a>
+                            <a href="#" class="text-gray-600 hover:text-green-600 transition">
+                                <i class="fab fa-whatsapp text-2xl"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 p-4 bg-green-50 rounded-lg">
+                        <h4 class="font-semibold mb-2 text-green-800">
+                            <i class="fas fa-info-circle mr-2"></i>Info Penting
+                        </h4>
+                        <p class="text-sm text-green-700">Semua produk yang kami jual adalah barang bekas namun masih layak pakai dan telah melalui proses quality control yang ketat.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-4 text-center">
+            <p>© 2024 Toko Barang Bekas Kekinian. All rights reserved.</p>
+            <p class="text-sm mt-2 text-gray-400">Mengurangi limbah, meningkatkan nilai</p>
+        </div>
+    </footer>
+
+    <script>
+        // Product data
+        const products = [
+            { id: 1, name: 'Laptop Bekas ASUS', category: 'elektronik', price: 3500000, image: 'https://picsum.photos/seed/laptop1/300/300.jpg', description: 'Laptop ASUS bekas kondisi 90%', condition: '90%' },
+            { id: 2, name: 'iPhone X Bekas', category: 'elektronik', price: 4500000, image: 'https://picsum.photos/seed/iphone1/300/300.jpg', description: 'iPhone X bekas mulus seperti baru', condition: '95%' },
+            { id: 3, name: 'Kaos Polos Bekas', category: 'pakaian', price: 25000, image: 'https://picsum.photos/seed/kaos1/300/300.jpg', description: 'Kaos polos bekas masih bagus', condition: '85%' },
+            { id: 4, name: 'Jaket Jeans Bekas', category: 'pakaian', price: 75000, image: 'https://picsum.photos/seed/jaket1/300/300.jpg', description: 'Jaket jeans bekas kondisi baik', condition: '80%' },
+            { id: 5, name: 'Meja Belajar Bekas', category: 'furniture', price: 150000, image: 'https://picsum.photos/seed/meja1/300/300.jpg', description: 'Meja belajar bekas masih kokoh', condition: '75%' },
+            { id: 6, name: 'Kursi Kantor Bekas', category: 'furniture', price: 200000, image: 'https://picsum.photos/seed/kursi1/300/300.jpg', description: 'Kursi kantor bekas nyaman', condition: '85%' },
+            { id: 7, name: 'Kamera DSLR Bekas', category: 'elektronik', price: 2500000, image: 'https://picsum.photos/seed/kamera1/300/300.jpg', description: 'Kamera DSLR bekas lengkap', condition: '88%' },
+            { id: 8, name: 'Sepatu Sneakers Bekas', category: 'pakaian', price: 100000, image: 'https://picsum.photos/seed/sepatu1/300/300.jpg', description: 'Sepatu sneakers bekas masih layak', condition: '70%' },
+            { id: 9, name: 'Lemari Buku Bekas', category: 'furniture', price: 300000, image: 'https://picsum.photos/seed/lemari1/300/300.jpg', description: 'Lemari buku bekas minimalis', condition: '82%' },
+            { id: 10, name: 'PlayStation 4 Bekas', category: 'elektronik', price: 1800000, image: 'https://picsum.photos/seed/ps4/300/300.jpg', description: 'PS4 bekas dengan 2 stik', condition: '92%' },
+            { id: 11, name: 'Tas Ransel Bekas', category: 'lainnya', price: 80000, image: 'https://picsum.photos/seed/tas1/300/300.jpg', description: 'Tas ransel bekas masih kuat', condition: '78%' },
+            { id: 12, name: 'Jam Tangan Bekas', category: 'lainnya', price: 150000, image: 'https://picsum.photos/seed/jam1/300/300.jpg', description: 'Jam tangan bekas analog', condition: '85%' }
+        ];
+
+        // Cart state
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        let currentFilter = 'all';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts();
+            updateCartUI();
+        });
+
+        // Render products
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            const filteredProducts = currentFilter === 'all' 
+                ? products 
+                : products.filter(p => p.category === currentFilter);
+
+            grid.innerHTML = filteredProducts.map(product => `
+                <div class="product-card bg-white rounded-lg shadow-md overflow-hidden relative">
+                    <div class="absolute top-2 left-2 z-10">
+                        <span class="badge-bekas text-white text-xs px-2 py-1 rounded">
+                            <i class="fas fa-recycle mr-1"></i>BEKAS
+                        </span>
+                    </div>
+                    <div class="absolute top-2 right-2 z-10">
+                        <span class="condition-badge bg-yellow-500 text-white">${product.condition}</span>
+                    </div>
+                    <img src="${product.image}" alt="${product.name}" class="w-full h-48 object-cover">
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-2">${product.name}</h3>
+                        <p class="text-gray-600 text-sm mb-3">${product.description}</p>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-2xl font-bold text-green-600">Rp ${product.price.toLocaleString('id-ID')}</span>
+                                <p class="text-xs text-gray-500">Kondisi: ${product.condition}</p>
+                            </div>
+                            <button onclick="addToCart(${product.id})" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Filter products
+        function filterProducts(category) {
+            currentFilter = category;
+            
+            // Update button styles
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('bg-green-600', 'text-white');
+                btn.classList.add('bg-gray-200', 'text-gray-700');
+            });
+            event.target.classList.remove('bg-gray-200', 'text-gray-700');
+            event.target.classList.add('bg-green-600', 'text-white');
+            
+            renderProducts();
+        }
+
+        // Add to cart
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartUI();
+            showToast(`${product.name} ditambahkan ke keranjang!`);
+        }
+
+        // Update cart UI
+        function updateCartUI() {
+            const cartCount = document.getElementById('cart-count');
+            const cartItems = document.getElementById('cart-items');
+            const cartTotal = document.getElementById('cart-total');
+
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = totalItems;
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p class="text-gray-500 text-center">Keranjang kosong</p>';
+            } else {
+                cartItems.innerHTML = cart.map(item => `
+                    <div class="cart-item-enter bg-gray-50 p-3 rounded-lg mb-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex-1">
+                                <h4 class="font-semibold">${item.name}</h4>
+                                <p class="text-gray-600">Rp ${item.price.toLocaleString('id-ID')} x ${item.quantity}</p>
+                                <p class="text-xs text-gray-500">Kondisi: ${item.condition}</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button onclick="updateQuantity(${item.id}, -1)" class="text-gray-500 hover:text-gray-700">
+                                    <i class="fas fa-minus-circle"></i>
+                                </button>
+                                <span class="font-semibold">${item.quantity}</span>
+                                <button onclick="updateQuantity(${item.id}, 1)" class="text-gray-500 hover:text-gray-700">
+                                    <i class="fas fa-plus-circle"></i>
+                                </button>
+                                <button onclick="removeFromCart(${item.id})" class="text-red-500 hover:text-red-700 ml-2">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            cartTotal.textContent = `Rp ${total.toLocaleString('id-ID')}`;
+        }
+
+        // Update quantity
+        function updateQuantity(productId, change) {
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    removeFromCart(productId);
+                } else {
+                    localStorage.setItem('cart', JSON.stringify(cart));
+                    updateCartUI();
+                }
+            }
+        }
+
+        // Remove from cart
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartUI();
+            showToast('Produk dihapus dari keranjang');
+        }
+
+        // Toggle cart
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            sidebar.classList.toggle('translate-x-full');
+        }
+
+        // Toggle mobile menu
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Show toast
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            toastMessage.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Scroll to products
+        function scrollToProducts() {
+            document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Proceed to checkout
+        function proceedToCheckout() {
+            if (cart.length === 0) {
+                showToast('Keranjang belanja kosong!');
+                return;
+            }
+            document.getElementById('checkout-modal').classList.remove('hidden');
+        }
+
+        // Close checkout
+        function closeCheckout() {
+            document.getElementById('checkout-modal').classList.add('hidden');
+        }
+
+        // Process checkout
+        function processCheckout(event) {
+            event.preventDefault();
+            
+            const promoCode = document.getElementById('promo-code').value;
+            let total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            if (promoCode === 'BEKAS25' && total >= 500000) {
+                total = total * 0.75;
+                showToast('Promo berhasil diterapkan! Diskon 25%');
+            }
+
+            // Simulate order processing
+            setTimeout(() => {
+                cart = [];
+                localStorage.setItem('cart', JSON.stringify(cart));
+                updateCartUI();
+                closeCheckout();
+                toggleCart();
+                showToast('Pesanan berhasil! Kami akan menghubungi Anda segera.');
+                event.target.reset();
+            }, 1000);
+        }
+
+        // Handle contact form
+        function handleContact(event) {
+            event.preventDefault();
+            showToast('Pesan berhasil dikirim! Kami akan segera merespons.');
+            event.target.reset();
+        }
+
+        // Close cart when clicking outside
+        document.addEventListener('click', (e) => {
+            const sidebar = document.getElementById('cart-sidebar');
+            const cartButton = e.target.closest('button[onclick="toggleCart()"]');
+            
+            if (!sidebar.contains(e.target) && !cartButton && !sidebar.classList.contains('translate-x-full')) {
+                toggleCart();
+            }
+        });
+    </script>
+
+</body></html>
